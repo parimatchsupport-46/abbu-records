@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Vehicle Records — Control Panel</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#007AFF">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Records">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-left">
+      <span class="brand-icon"><span class="ci" data-icon="truck" data-size="18"></span></span>
+      <h1>Vehicle Records</h1>
+    </div>
+    <span id="modeBadge" class="mode-badge">Connecting…</span>
+  </header>
+
+  <div id="demoBanner" class="demo-banner" hidden>
+    <span class="ci" data-icon="shield" data-size="14"></span>
+    Demo mode — records only in this browser.
+  </div>
+
+  <!-- ============ PAGE: RECORDS ============ -->
+  <main id="page-records" class="page container">
+    <div class="search-bar">
+      <span class="search-icon"><span class="ci" data-icon="search" data-size="18"></span></span>
+      <input id="searchInput" type="search" placeholder="Search by driver name" autocomplete="off">
+    </div>
+    <section class="card list-card">
+      <div class="list-head">
+        <h2><span class="ci" data-icon="list-tree" data-size="16"></span> All Records</h2>
+        <span id="listCount" class="pill">0</span>
+      </div>
+      <div id="loadingState" class="state">Loading…</div>
+      <div id="errorState" class="state state-error" hidden>
+        <p id="errorText">Could not load records.</p>
+        <button id="retryBtn" class="btn btn-secondary" type="button">Retry</button>
+      </div>
+      <div id="emptyState" class="state" hidden>No records yet.</div>
+      <ul id="recordsList" class="records-list" hidden></ul>
+    </section>
+  </main>
+
+  <!-- ============ PAGE: CREATE ============ -->
+  <main id="page-create" class="page container" hidden>
+    <form id="recordForm" class="form-card" novalidate>
+      <!-- Single card for all -->
+      <div class="section-card">
+        <h3 class="section-title"><span class="ci" data-icon="truck" data-size="14"></span> Trip Details</h3>
+        <div class="field">
+          <label for="date"><span class="ci" data-icon="calendar" data-size="13"></span> Date</label>
+          <input id="date" type="date" required>
+          <p class="field-error" id="err-date"></p>
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <label for="driverName"><span class="ci" data-icon="house" data-size="13"></span> Driver Name</label>
+          <input id="driverName" type="text" placeholder="e.g. Ramesh Kumar" autocomplete="off" required>
+          <p class="field-error" id="err-driverName"></p>
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <label for="driverMobile"><span class="ci" data-icon="search" data-size="13"></span> Driver Mobile (10 digits)</label>
+          <input id="driverMobile" type="tel" inputmode="numeric" pattern="\d*" maxlength="10" placeholder="e.g. 9876543210" autocomplete="off" required>
+          <p class="field-error" id="err-driverMobile"></p>
+        </div>
+        <div class="divider"></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="fromLocation">From</label>
+            <input id="fromLocation" type="text" placeholder="Udaipur" autocomplete="off" required>
+            <p class="field-error" id="err-fromLocation"></p>
+          </div>
+          <div class="field">
+            <label for="toLocation">To</label>
+            <input id="toLocation" type="text" placeholder="Jaipur" autocomplete="off" required>
+            <p class="field-error" id="err-toLocation"></p>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="field">
+          <label for="chassisNumber"><span class="ci" data-icon="grid" data-size="13"></span> C-N (Chassis No.) <span style="font-weight:400; text-transform:none; letter-spacing:0;">— max 8 digits</span></label>
+          <input id="chassisNumber" type="text" inputmode="numeric" pattern="\d*" maxlength="8" placeholder="e.g. 12345678" autocomplete="off">
+          <p class="field-error" id="err-chassisNumber"></p>
+        </div>
+
+        <div class="divider strong"></div>
+
+        <h3 class="section-title"><span class="ci" data-icon="wallet" data-size="14"></span> Amount Details</h3>
+        <div class="field">
+          <label for="totalAmount"><span class="ci" data-icon="currency-rupee" data-size="13"></span> Total Amount (₹)</label>
+          <input id="totalAmount" type="number" inputmode="decimal" min="0" step="any" placeholder="15000" required>
+          <p class="field-error" id="err-totalAmount"></p>
+        </div>
+        <div class="divider"></div>
+        <div class="field-row">
+          <div class="field">
+            <label for="companyAdvance">Company Advance</label>
+            <input id="companyAdvance" type="number" inputmode="decimal" min="0" step="any" value="0">
+            <p class="field-error" id="err-companyAdvance"></p>
+          </div>
+          <div class="field">
+            <label for="abbuAdvance">Abbu Advance</label>
+            <input id="abbuAdvance" type="number" inputmode="decimal" min="0" step="any" value="0">
+            <p class="field-error" id="err-abbuAdvance"></p>
+          </div>
+        </div>
+        <p class="field-error" id="err-advance"></p>
+      </div>
+
+      <div class="remaining-card">
+        <span class="remaining-label">Remaining Amount</span>
+        <span id="remainingValue" class="remaining-value">₹0</span>
+        <span class="remaining-hint">Total − Company − Abbu</span>
+      </div>
+      <p id="advanceWarning" class="advance-warning" hidden>⚠ Advances exceed total</p>
+      <div id="formMessage" class="form-message" hidden></div>
+      <button id="saveBtn" type="submit" class="btn btn-primary save-btn">
+        <span class="ci" data-icon="cloud-upload" data-size="18"></span> Save Record
+      </button>
+    </form>
+  </main>
+
+  <!-- ============ PAGE: SETTINGS ============ -->
+  <main id="page-settings" class="page container" hidden>
+    <section class="card settings-card">
+      <div class="settings-head">
+        <span class="settings-icon bg-blue"><span class="ci" data-icon="cloud" data-size="18"></span></span>
+        <div><h2>Connection</h2><p id="settingsModeText" class="muted">Checking…</p></div>
+      </div>
+      <div class="settings-body">
+        <div class="settings-row"><span>Project</span><span id="settingsProject" class="muted">—</span></div>
+        <div class="settings-row"><span>Collection</span><span class="muted">vehicle_records</span></div>
+        <div class="settings-row"><span>Status</span><span id="settingsStatus" class="pill">—</span></div>
+      </div>
+    </section>
+    <section class="card settings-card">
+      <div class="settings-head">
+        <span class="settings-icon bg-green"><span class="ci" data-icon="database" data-size="18"></span></span>
+        <div><h2>Data</h2><p class="muted">Summary</p></div>
+      </div>
+      <div class="settings-body">
+        <div class="settings-row"><span>Total records</span><strong id="settingsCount">0</strong></div>
+        <div class="settings-row"><span>Sync</span><span class="muted">Realtime</span></div>
+        <p class="settings-note"><span class="ci" data-icon="shield" data-size="14"></span> Remaining = Total − Company − Abbu</p>
+      </div>
+    </section>
+    <section class="card settings-card">
+      <div class="settings-head">
+        <span class="settings-icon bg-orange"><span class="ci" data-icon="cloud-download" data-size="18"></span></span>
+        <div><h2>Backup</h2><p class="muted">Export & safety</p></div>
+      </div>
+      <div class="settings-body">
+        <p class="muted" style="font-size:13px; margin:0 0 10px;">Backup via Tables Panel on desktop (CSV export).</p>
+        <button class="btn btn-secondary" type="button" style="width:100%" onclick="alert('Open Tables Panel on desktop to export CSV')">
+          <span class="ci" data-icon="download" data-size="16"></span> Backup is on Tables Panel
+        </button>
+      </div>
+    </section>
+    <section class="card settings-card">
+      <div class="settings-head">
+        <span class="settings-icon bg-gray"><span class="ci" data-icon="info" data-size="18"></span></span>
+        <div><h2>About</h2><p class="muted">v1.0 • iOS 2D</p></div>
+      </div>
+      <div class="settings-body">
+        <p class="muted" style="font-size:14px; line-height:1.6; margin:0;">Control Panel — quick entry for trips. Syncs with Tables Panel via Firestore.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Tab Bar -->
+  <nav class="tab-bar" aria-label="Navigation">
+    <button class="tab-btn tab-active" data-page="records" type="button">
+      <span class="ci" data-icon="list-tree" data-size="22"></span>
+      <span>Records</span>
+    </button>
+    <button class="tab-btn" data-page="create" type="button">
+      <span class="ci" data-icon="square-plus" data-size="22"></span>
+      <span>Create</span>
+    </button>
+    <button class="tab-btn" data-page="settings" type="button">
+      <span class="ci" data-icon="settings" data-size="22"></span>
+      <span>Settings</span>
+    </button>
+  </nav>
+
+  <div id="installBanner" class="install-banner" hidden>
+    <div class="install-icon"><img src="icons/icon-192.png" alt="" width="36" height="36"></div>
+    <div class="install-text">
+      <strong>Install on your phone</strong>
+      <span>Tap Install to add to home screen</span>
+    </div>
+    <button id="installBtn" class="btn btn-primary" type="button" style="padding:8px 14px; font-size:13px;">Install</button>
+    <button id="dismissInstall" class="btn btn-ghost" type="button" style="padding:8px; font-size:18px; line-height:1;">×</button>
+  </div>
+  <div id="iosHint" class="ios-hint" hidden>
+    <span class="ci" data-icon="share" data-size="16"></span> Tap <strong>Share</strong> → <strong>Add to Home Screen</strong> to install
+  </div>
+  <div id="detailSheet" class="sheet-backdrop" hidden style="display:none !important">
+    <div class="sheet"><div id="detailBody"></div><div id="detailTitle"></div><div id="detailSubtitle"></div></div>
+  </div>
+
+  <!-- Edit Sheet (mobile edit) -->
+  <div id="editSheet" class="sheet-backdrop" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+      <div class="sheet-handle"></div>
+      <div class="sheet-head">
+        <div class="sheet-icon"><span class="ci" data-icon="pencil" data-size="18"></span></div>
+        <div><h2 id="editTitle">Edit Record</h2><p class="muted">Update driver details</p></div>
+        <button class="sheet-close" type="button" data-close-edit>×</button>
+      </div>
+      <form id="editForm" novalidate>
+        <div class="field"><label for="editDate">Date</label><input id="editDate" type="date" required><p class="field-error" id="err-editDate"></p></div>
+        <div class="field"><label for="editDriverName">Driver Name</label><input id="editDriverName" type="text" required><p class="field-error" id="err-editDriverName"></p></div>
+        <div class="field"><label for="editDriverMobile">Driver Mobile (10 digits)</label><input id="editDriverMobile" type="tel" inputmode="numeric" maxlength="10" pattern="\d*" required><p class="field-error" id="err-editDriverMobile"></p></div>
+        <div class="field-row" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label for="editFromLocation">From</label><input id="editFromLocation" type="text" required><p class="field-error" id="err-editFromLocation"></p></div>
+          <div class="field"><label for="editToLocation">To</label><input id="editToLocation" type="text" required><p class="field-error" id="err-editToLocation"></p></div>
+        </div>
+        <div class="field"><label for="editChassisNumber">C-N (max 8 digits)</label><input id="editChassisNumber" type="text" inputmode="numeric" maxlength="8" pattern="\d*"><p class="field-error" id="err-editChassisNumber"></p></div>
+        <div class="field"><label for="editTotalAmount">Total Amount (₹)</label><input id="editTotalAmount" type="number" inputmode="decimal" min="0" step="any" required><p class="field-error" id="err-editTotalAmount"></p></div>
+        <div class="field-row" style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+          <div class="field"><label for="editCompanyAdvance">Company Adv.</label><input id="editCompanyAdvance" type="number" inputmode="decimal" min="0" step="any"><p class="field-error" id="err-editCompanyAdvance"></p></div>
+          <div class="field"><label for="editAbbuAdvance">Abbu Adv.</label><input id="editAbbuAdvance" type="number" inputmode="decimal" min="0" step="any"><p class="field-error" id="err-editAbbuAdvance"></p></div>
+        </div>
+        <p class="field-error" id="err-editAdvance"></p>
+        <div class="remaining-card" style="margin-top:8px;"><span class="remaining-label">Remaining</span><span id="editRemaining" class="remaining-value">₹0</span></div>
+        <div style="display:flex; gap:10px; margin-top:12px;">
+          <button class="btn btn-secondary" type="button" data-close-edit style="flex:1">Cancel</button>
+          <button id="editSaveBtn" class="btn btn-primary" type="submit" style="flex:1">Save</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
