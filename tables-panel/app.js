@@ -7,7 +7,7 @@ import {
   subscribeRecords,
   updateRecord,
   deleteRecord,
-} from "../shared/db.js";
+} from "./shared/db.js";
 import {
   formatINR,
   formatDate,
@@ -17,8 +17,8 @@ import {
   sortRecords,
   recordsToCSV,
   todayISO,
-} from "../shared/utils.js";
-import { loadIcons } from "../shared/icon-loader.js";
+} from "./shared/utils.js";
+import { loadIcons } from "./shared/icon-loader.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -419,7 +419,7 @@ async function start() {
     if (sMode) { sMode.textContent = "Demo"; sMode.className = "pill"; }
   }
   try {
-    const cfg = await import("../shared/firebase-config.js");
+    const cfg = await import("./shared/firebase-config.js");
     if (sProject) sProject.textContent = cfg.firebaseConfig.projectId || "—";
   } catch {}
   // init page from hash

@@ -2,7 +2,7 @@
 // Control Panel — Simple 2D + numbering + mobile edit
 // ============================================================
 
-import { initDB, subscribeRecords, addRecord, updateRecord } from "../shared/db.js";
+import { initDB, subscribeRecords, addRecord, updateRecord } from "./shared/db.js";
 import {
   formatINR,
   formatDate,
@@ -11,8 +11,8 @@ import {
   escapeHtml,
   sortRecords,
   todayISO,
-} from "../shared/utils.js";
-import { loadIcons } from "../shared/icon-loader.js";
+} from "./shared/utils.js";
+import { loadIcons } from "./shared/icon-loader.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -314,7 +314,7 @@ async function start(){
     if(sStatus){ sStatus.textContent="Demo"; sStatus.className="pill"; }
   }
   try{
-    const cfg=await import("../shared/firebase-config.js");
+    const cfg=await import("./shared/firebase-config.js");
     if(sProject) sProject.textContent=cfg.firebaseConfig.projectId||"—";
   }catch{}
   if($("date")) $("date").value=todayISO();
