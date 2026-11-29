@@ -1,0 +1,63 @@
+rules_version = '2';
+
+// ============================================================
+// Firestore Security Rules — Vehicle Records Management System
+// Project: abbu-records-data
+// ============================================================
+// V1 TESTING RULES (no login yet):
+//   - Validates C-N max 8 + driverMobile 10 digits
+//   - Old records without those fields still pass (optional)
+// PRODUCTION: Use Firebase Auth — see README.md
+//
+// Deploy: Firestore Database -> Rules -> Paste -> Publish
+// ============================================================
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    match /vehicle_records/{recordId} {
+
+      allow read: if true;
+
+      allow create: if
+        request.resource.data.date is string &&
+        request.resource.data.date.size() > 0 &&
+        request.resource.data.driverName is string &&
+        request.resource.data.driverName.size() > 0 &&
+        (!('driverMobile' in request.resource.data) || (request.resource.data.driverMobile is string && request.resource.data.driverMobile.size() == 10)) &&
+        request.resource.data.fromLocation is string &&
+        request.resource.data.fromLocation.size() > 0 &&
+        request.resource.data.toLocation is string &&
+        request.resource.data.toLocation.size() > 0 &&
+        (!('chassisNumber' in request.resource.data) || (request.resource.data.chassisNumber is string && request.resource.data.chassisNumber.size() <= 8)) &&
+        request.resource.data.totalAmount is number &&
+        request.resource.data.totalAmount > 0 &&
+        request.resource.data.companyAdvance is number &&
+        request.resource.data.companyAdvance >= 0 &&
+        request.resource.data.abbuAdvance is number &&
+        request.resource.data.abbuAdvance >= 0 &&
+        request.resource.data.companyAdvance + request.resource.data.abbuAdvance <= request.resource.data.totalAmount;
+
+      allow update: if
+        request.resource.data.date is string &&
+        request.resource.data.driverName is string &&
+        request.resource.data.fromLocation is string &&
+        request.resource.data.toLocation is string &&
+        (!('driverMobile' in request.resource.data) || (request.resource.data.driverMobile is string && request.resource.data.driverMobile.size() == 10)) &&
+        (!('chassisNumber' in request.resource.data) || (request.resource.data.chassisNumber is string && request.resource.data.chassisNumber.size() <= 8)) &&
+        request.resource.data.totalAmount is number &&
+        request.resource.data.totalAmount > 0 &&
+        request.resource.data.companyAdvance is number &&
+        request.resource.data.companyAdvance >= 0 &&
+        request.resource.data.abbuAdvance is number &&
+        request.resource.data.abbuAdvance >= 0 &&
+        request.resource.data.companyAdvance + request.resource.data.abbuAdvance <= request.resource.data.totalAmount;
+
+      allow delete: if true;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
