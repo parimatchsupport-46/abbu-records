@@ -1,257 +1,274 @@
-# 🚗 Vehicle Records Management System
+# Help Center — 2 alag apps
 
-> A simple record system for our family vehicle transportation business.
-> Phone par record save karo → computer/tablet par turant dikh jayega! 📱💻
-
----
-
-## ✨ Kya-kya hai is system mein?
-
-| Panel | Kiske liye | Kya karta hai |
-|---|---|---|
-| 📊 **Tables Panel** | Desktop / Laptop / Tablet | Saare records ek table mein — search, filter, edit, delete, totals aur CSV backup |
-| 📱 **Control Panel** | Mobile Phone | Trip record add karne ka simple form — Remaining Amount live dikhta hai |
-
-**Tech:** HTML + CSS + Vanilla JavaScript + Firebase Firestore
-**Hosting:** Vercel (free) ☁️
-**No** React ❌ · **No** Node.js ❌ · **No** PHP ❌ · **No** custom backend ❌
-
----
-
-## 📁 Project Structure
+Project do **independent** apps me bata diya gaya hai. Dono apni files, apne components,
+apni CSS aur apna `package.json` khud rakhte hain — kisi ki cheez doosre ke folder me nahi hai.
 
 ```
-vehicle-records/
-├── 📖 README.md                 ← yahi file
-├── 🔒 firestore.rules           ← database security rules
-├── ⚙️ .env.example              ← Vercel variable names (reference)
-├── api/
-│   └── config.js                ← Vercel function: env vars se Firebase config deta hai
-├── shared/
-│   ├── firebase-config.js       ← local development ke liye config (Vercel par zaroori nahi)
-│   ├── db.js                    ← data layer (dono panels ke liye ek hi)
-│   └── utils.js                 ← validation + ₹ calculation
-├── tables-panel/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-├── control-panel/
-│   ├── index.html
-│   ├── styles.css
-│   └── app.js
-└── tests/
-    └── utils.test.mjs           ← logic tests (optional)
+.
+├─ chat-page/              ← USER app (seedha chat with support — koi form nahi)
+├─ chat-manage-pannel/     ← ADMIN app (saare users ki list + chat)
+├─ dev-server/             ← sirf development ka chhota backend (Firebase na hone par)
+├─ package.json            ← root commands (setup / dev / build / lint / reset)
+└─ start-all.sh            ← teeno ek saath chalane wali script
 ```
 
-> 💡 Dono panels ek hi `shared/` folder use karte hain — isliye calculation
-> har jagah bilkul same rehti hai. ✅
+## 📌 Current status (2026-11-27, updated)
+
+| Cheez | Status |
+| --- | --- |
+| Dono apps (user + admin) | ✅ Chal rahi hain — features complete |
+| Build + lint | ✅ Clean (`npm run build`, `npm run lint` — 0 errors) |
+| **Firestore database** | ✅ **LIVE — kaam kar raha hai** (`chat-project-ecb1c`) |
+| Abhi data kahan | ☁️ **Cloud mode** — admin footer me "Firebase connected" |
+| Local fallback | 🟡 Backup ke liye maujood — Firestore fail ho to app khud shift ho jati hai |
+| Vercel deploy | 🟠 Dono apps deploy hain, par **env vars pending** → abhi local mode me. Fix: `FIREBASE-SETUP.md` §6 (env vars + **redeploy**) |
+
+**Aaj cloud mode me pura test hua (asli Firestore par, mock nahi):**
+
+- profile save → chat open ✅
+- text + **image** + **PDF** message → Firestore me save ✅ (attachments `dataUrl` ke roop me)
+- admin inbox me user dikha (naam, last message, unread badge 3) ✅
+- search filter ✅, admin reply user tak pahuncha ✅
+- reload par profile form dobara nahi aaya ✅
+- console/page errors: **0**
+
+> Note: test ke dauraan jo demo user (Sneha/Karan) bane the, unhe Firestore se **delete** kar diya
+> gaya hai — database saaf hai. Jaise hi koi asli user profile save karega, wo admin inbox me aa jayega.
 
 ---
 
-## 🚀 Step 1 — Pehle demo mode mein try karo
-
-Firebase setup karne se pehle, app **demo mode** mein chalti hai —
-records sirf is browser mein save hote hain, taaki aap sab features
-abhi test kar sako. Peeli banner dikhegi — wo demo mode ka sign hai. 🟡
-
-> ⚠️ **Demo data final database nahi hai!** Asli use ke liye Firebase
-> connect karo (Step 2). Demo records browser mein hi rahenge,
-> Firebase mein nahi jayenge.
-
-### ▶️ Local par kaise chalaye?
-
-JavaScript modules ki wajah se app ko `http://` par chalana padega —
-`.html` file double-click karke nahi chalegi. ❌
+## Ek command me sab chalao (recommended)
 
 ```bash
-npx serve .
-# ya
-python3 -m http.server 8000
+npm run setup               # ek hi baar: dono apps ki dependencies install
+npm run dev                 # backend (4317) + user (5173) + admin (5174) — sab ek saath
+npm run dev -- --force      # purane atke hue process band karke fresh start
 ```
 
-Phir browser mein kholo:
+Script khud **health check** karta hai (teeno ready hone par hi "Sab chal raha hai" likhta hai)
+aur `Ctrl + C` par teeno process + ports saaf kar deta hai — koi orphan `vite` peeche nahi bachta.
 
-| Panel | URL |
-|---|---|
-| 📊 Tables Panel | `http://localhost:8000/tables-panel/` |
-| 📱 Control Panel | `http://localhost:8000/control-panel/` |
+Baaki helpers: `npm run build`, `npm run lint`, `npm run reset` (sirf local demo data reset).
 
----
+Screenshots har app ke andar `preview/` folder me hain:
+`chat-page/preview/` aur `chat-manage-pannel/preview/`.
 
-## 🔥 Step 2 — Firebase Firestore banao (5 minute)
+Dono apps ek hi data source se baat karte hain:
 
-- [ ] **1.** [console.firebase.google.com](https://console.firebase.google.com) par jao → **Add project**
-- [ ] **2.** Project ka naam rakho, jaise `vehicle-records`
-- [ ] **3.** **Firestore Database → Create database**
-  - Mode: **Start in production mode** 🔒
-  - Region: `asia-south1` (Mumbai) — India ke liye sabse fast
-- [ ] **4.** Web app icon (`</>`) click karo → `firebaseConfig` copy karo
-  (ye 6 values Vercel mein dalni hain — Step 3)
-
-> 🔑 **apiKey secret hai kya?** Nahi! Ye sirf project ko pehchanta hai,
-> public hona normal hai. Data ki asli suraksha **Security Rules** se hoti hai
-> (Step 4 dekho), is config se nahi.
+| Mode | Kab | Data kahan |
+| --- | --- | --- |
+| **Cloud (abhi active)** | Firestore reachable ho | `chats/{chatId}` + `chats/{chatId}/messages/{id}` |
+| **Local fallback** | Firestore fail ho (offline / rules band) | `dev-server/` (port 4317) → `dev-server/.data/db.json` |
 
 ---
 
-## ☁️ Step 3 — Vercel par deploy karo + config lagao
+## Port busy / "already in use" error
 
-### 3A. Code Vercel par dalo
+App `vite` me `strictPort: true` hai — isliye port busy hone par chupchaap 5176 par shift nahi hoti,
+seedha error deti hai. Fix:
 
-- [ ] **1.** Is folder ko **GitHub** par push karo
-- [ ] **2.** [vercel.com](https://vercel.com) → **Add New → Project** → GitHub repo select karo
-- [ ] **3.** Framework Preset: **Other** (koi build nahi — plain HTML hai)
-- [ ] **4.** **Deploy** dabao 🎉
+```bash
+npm run dev -- --force     # 4317 / 5173 / 5174 par jo bhi hai band karke start
+```
 
-### 3B. Firebase config Vercel variables mein dalo
+Ya sirf dekhna ho ki kaun rok raha hai:
 
-- [ ] **1.** Vercel Dashboard → apna Project → **Settings → Environment Variables**
-- [ ] **2.** Ye 6 variables add karo (values Firebase Console se copy karke):
-
-| Variable Name | Value (Firebase se) |
-|---|---|
-| `FIREBASE_API_KEY` | `apiKey` ki value |
-| `FIREBASE_AUTH_DOMAIN` | `authDomain` ki value |
-| `FIREBASE_PROJECT_ID` | `projectId` ki value |
-| `FIREBASE_STORAGE_BUCKET` | `storageBucket` ki value |
-| `FIREBASE_MESSAGING_SENDER_ID` | `messagingSenderId` ki value |
-| `FIREBASE_APP_ID` | `appId` ki value |
-
-- [ ] **3.** **Redeploy** karo (variables ke baad redeploy zaroori hai)
-- [ ] **4.** Dono panels kholo → badge **"Connected to Firebase"** 🟢
-
-> ⚙️ **Kaise kaam karta hai?**
-> `api/config.js` ek chhota Vercel function hai jo env variables se config
-> browser ko deta hai. `shared/db.js` pehle `/api/config` try karta hai —
-> mil jaye toh Firebase mode, nahi toh local config, phir demo mode.
-> Config repo mein hardcode nahi hota, isliye project badalna ho toh
-> sirf Vercel variables badlo, code nahi. ✅
-
-### 3C. Local development (optional)
-
-Localhost par Firebase chahiye toh `shared/firebase-config.js` mein
-wahi 6 values paste kar do. Vercel par ye file use nahi hoti —
-wahan env variables kaam karte hain.
+```bash
+ss -ltnp | grep -E ':4317|:5173|:5174'
+```
 
 ---
 
-## 🔒 Step 4 — Security Rules (production se pehle zaroor padho!)
+## Manual chalane ka tarika (agar ek-ek karna ho)
 
-`firestore.rules` file **default mein sab access band** rakhti hai. Ye jaan-bujh
-kar hai — login screen abhi nahi hai, aur `allow read, write: if true` jaisi
-public rules lagayi toh **internet par koi bhi** aapke records padh/edit/delete
-kar sakta hai. ❌ **Kabhi bhi production mein public rules mat lagana!**
+3 terminals kholo:
 
-### 🧪 Testing ke liye (temporary)
+```bash
+# 1) local backend
+cd dev-server && node server.mjs        # http://localhost:4317
 
-Database banate time **Start in test mode** choose kar sakte ho.
-Test mode **30 din mein apne-aap band** ho jata hai — sirf try karne ke liye
-theek hai, asli use se pehle secure setup lagana padega.
+# 2) user app
+cd chat-page && npm install && npm run dev        # http://localhost:5173
 
-### 🛡️ Production ke liye secure tareeka (zaroori!)
+# 3) admin app
+cd chat-manage-pannel && npm install && npm run dev   # http://localhost:5174
+```
 
-- [ ] **1.** Firebase Console → **Authentication** → Email/Password enable karo
-- [ ] **2.** Family ke accounts banao
-- [ ] **3.** Dono panels mein simple login screen lagao (Version 2 mein)
-- [ ] **4.** Ye rules deploy karo:
+Test karne ka best tarika: **do browser windows** — ek me `localhost:5173` (user),
+doosre me `localhost:5174` (admin). Message bhejo, doosri taraf ~1 sec me dikh jayega.
+
+Demo data: admin inbox me pehle se 2 users (Aarav, Priya) hain. `Reset demo data`
+se wapas original ho jata hai.
+
+> Ek hi browser ke do tabs me kholne se localStorage share hota hai — user app ka
+> profile whi rahega, isliye user ke liye alag browser/window use karo.
+
+---
+
+## ☁️ Firebase — ab live hai
+
+> **Setup ka sabse chhota rasta:**
+> ```bash
+> npm run setup && npm run env:create && npm run dev
+> ```
+> `env:create` dono apps ki `.env` khud bana deta hai. Poori detail:
+> **[`FIREBASE-SETUP.md`](./FIREBASE-SETUP.md)** · check: **`npm run env`**
+
+Project `chat-project-ecb1c`, config dono apps ke `.env` me hai, aur Firestore database
+**ban chuka hai** — apps seedha cloud par chal rahi hain (admin footer: *Firebase connected*).
+
+| Cheez | Value |
+| --- | --- |
+| Project | `chat-project-ecb1c` |
+| Database | Firestore (default) — live |
+| Chats | `chats/{chatId}` (profile, lastMessage, unread, counters) |
+| Messages | `chats/{chatId}/messages/{messageId}` |
+| Attachments | **6 MB per file** — chhote inline, bade `chunks` docs me (Firestore 1 MB doc limit ke liye) |
+| Realtime | Firestore `onSnapshot` — dono taraf ~1 sec me update |
+
+**Verified aaj:** profile save → text/image/PDF message → admin inbox (unread badge) → search →
+admin reply → user ko mila → reload par profile form nahi. Errors: 0.
+
+### Config badalna ho to
+
+Dono apps ke `.env` me same values daalo (dono copies alag rakhi gayi hain — "apni cheez apne paas"):
+
+```env
+VITE_FIREBASE_API_KEY=...
+VITE_FIREBASE_AUTH_DOMAIN=...
+VITE_FIREBASE_PROJECT_ID=...
+VITE_FIREBASE_STORAGE_BUCKET=...
+VITE_FIREBASE_MESSAGING_SENDER_ID=...
+VITE_FIREBASE_APP_ID=...
+```
+
+Badalne ke baad dono dev servers restart. Note: `.env` git-ignored hai, `.env.example` repo me hai.
+
+### Agar Firestore phir se fail ho (offline / rules band / quota)
+
+App **crash nahi hoti** — start par 5 sec ka health check chalta hai, fail hone par
+automatic **local mode** (dev-server, port 4317) me chalti hai aur UI par reason dikhati hai.
+Failure 3 minute tak cache hoti hai taaki boot fast rahe. Turant dobara try karne ke liye:
 
 ```
-match /vehicle_records/{recordId} {
-  // Sirf login kiya hua user records padh sakta hai
-  allow read: if request.auth != null;
+http://localhost:5173/?firebase=retry
+http://localhost:5174/?firebase=retry
+```
 
-  // Sirf login kiya hua user record bana sakta hai, amounts valid hone chahiye
-  allow create: if request.auth != null
-    && request.resource.data.totalAmount is number
-    && request.resource.data.companyAdvance is number
-    && request.resource.data.abbuAdvance is number
-    && request.resource.data.companyAdvance >= 0
-    && request.resource.data.abbuAdvance >= 0
-    && request.resource.data.companyAdvance + request.resource.data.abbuAdvance
-         <= request.resource.data.totalAmount;
+### Aage kya improve kar sakte hain (optional, abhi zaroorat nahi)
 
-  // Edit / delete bhi sirf login ke baad
-  allow update, delete: if request.auth != null;
+1. **Bade files:** abhi 6 MB tak chalte hain (chunks). Isse bada chahiye to
+   **Firebase Storage** me upload karke sirf URL message me rakhna better hai (bucket already bana hua hai).
+2. **Security:** abhi test rules (`allow read, write: if true`) hain — production se pehle
+   **Firebase Auth** + per-user rules lagana zaroori hai.
+3. **Admin login:** filhaal admin panel khula hai; Auth lagne par usse bhi protect karna hoga.
+
+**Firestore test rules (sirf development ke liye):**
+
+```
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /chats/{chatId} {
+      allow read, write: if true;
+      match /messages/{messageId} {
+        allow read, write: if true;
+      }
+    }
+  }
 }
 ```
 
-### ➕ Extra suraksha (production mein)
+⚠️ Ye demo rules hain — production me Auth + per-user rules lagao.
 
-- ✅ **Firebase App Check** enable karo (bots ko rokta hai)
-- ✅ Google Cloud Console mein **API key** ko apne domains tak restrict karo
-- ✅ Firebase project ka access kam se kam logon ke paas rakho
-
-> 📤 **Rules deploy kaise karein?**
-> Firebase Console → Firestore Database → **Rules** tab → rules paste karo → **Publish**
-> (ya CLI: `firebase deploy --only firestore:rules`)
+Cloud mode me local demo users (Aarav/Priya) nahi dikhte — inbox sirf asli users dikhata hai.
+Database filhaal khaali hai; jaise hi koi user profile save karega, wo inbox me aa jayega.
 
 ---
 
-## 🔄 Dono panels kaise sync hote hain?
+## 📦 Repo size / GitHub push (important)
 
-- 📱💻 Dono panels ek hi Firestore collection use karte hain: **`vehicle_records`**
-- ⚡ Real-time listener (`onSnapshot`) — koi bhi add/edit/delete kare,
-  dusre panel mein **turant** dikhta hai, refresh ki zaroorat nahi
-- 📝 Har record mein save hota hai:
-  `date`, `driverName`, `fromLocation`, `toLocation`, `totalAmount`,
-  `companyAdvance`, `abbuAdvance`, `createdAt`, `updatedAt`
-- 🧮 **Remaining Amount** hamesha calculate hota hai:
-  `Total − Company Advance − Abbu Advance` (kabhi store nahi hota,
-  isliye galat nahi ho sakta)
+Is workspace ka **asli code sirf ~1.7 MB** hai. Bhaari cheezein ye hain:
 
----
+| Cheez | Size | Files | GitHub par jaani chahiye? |
+| --- | --- | --- | --- |
+| `chat-page/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
+| `chat-manage-pannel/node_modules` | ~225 MB | 11,831 | ❌ kabhi nahi |
+| `dist/` (build output) | ~1.2 MB | — | ❌ (`npm run build` se banta hai) |
+| `preview/*.png` (screenshots) | ~840 KB | 8 | 🟡 optional |
+| **Baaki poora source** | **~1.7 MB** | **~100** | ✅ haan |
 
-## 💰 Financial Rules (dono panels mein same)
+Agar download/push 450 MB+ ho raha hai to **node_modules zip me aa gaya hai** — wahi time kha raha hai.
 
-| Situation | Kya karna hai |
-|---|---|
-| Company se advance mila | **Company Advance** mein amount, Abbu Advance = `0` |
-| Abbu se advance mila | **Abbu Advance** mein amount, Company Advance = `0` |
-| Koi advance nahi | Dono = `0` |
+### Fast tarika (seconds me push)
 
-**Rules jo app khud check karti hai:**
+1. Workspace se **`eden-chat-source.zip`** download karo — **868 KB, 100 files** (node_modules/dist ke bina).
+2. Unzip → `git init` → `git add .` → commit → push.
+3. Naye machine par bas: `npm run setup` (node_modules wapas aa jayenge, `package-lock.json` pinned hai).
 
-- ❌ Advance negative nahi ho sakta
-- ❌ **Company + Abbu Advance > Total Amount** toh record save nahi hoga
-- ✅ Amount kabhi ek field se dusre mein auto-move nahi hota
+### Agar galti se node_modules push ho gaya
 
----
+```bash
+git rm -r --cached chat-page/node_modules chat-manage-pannel/node_modules
+git rm -r --cached chat-page/dist chat-manage-pannel/dist
+git commit -m "chore: drop node_modules/dist from repo"
+git push
+```
 
-## 💾 Backup Plan (data safe rahe!)
+`.gitignore` me `node_modules/`, `dist/`, `.data/`, `*.log` aur dono `.env` already hain.
 
-| Backup | Kaise |
-|---|---|
-| 📥 **CSV Export** (built-in) | Tables Panel → **Export CSV (Backup)** button → file download → Google Drive / pen drive mein rakho (hafte mein 1 baar) |
-| ☁️ **Firestore Auto Export** | Google Cloud Console → Firestore **point-in-time recovery** + daily export Cloud Storage mein — galti se delete ho toh bhi recover |
-| 🔑 **Offline copy** | CSV ki ek copy hamesha kahin safe jagah rakho |
+> `.env` (Firebase config) zip me hai taaki aapka local setup turant chale, lekin `.gitignore`
+> use git se bahar rakhta hai — `.env.example` hi repo me jayega.
 
 ---
 
-## 🛠️ Troubleshooting
+## Kaun kya karta hai
 
-| Problem 😕 | Solution ✅ |
-|---|---|
-| Page blank aa raha hai | `http://` par chalao (Step 1), `file://` par nahi |
-| Badge "Demo mode" dikh raha hai (local) | `firebase-config.js` mein placeholder values hain — Step 3C dekho |
-| Deployed site par "Demo mode" | Vercel env variables set nahi hue ya redeploy nahi kiya — Step 3B |
-| "Could not load records" | Rules access rok rahe hain ya internet nahi hai — Step 4 check karo |
-| Phone par save kiya, table mein nahi dikha | Dono panels same Firebase project use kar rahe hain? Table refresh karo |
-| Permission denied error | Current phase ke hisaab se sahi rules deploy karo (Step 4) |
+**chat-page (user)**
+- **Koi login/profile form nahi** — app khulte hi onboarding shuru
+- **Step 1 — popup:** auto-generated **User ID** (jaise `1D54TD`) + problem chuno
+  (Deposit / Withdrawal / Account / Bonus / Other)
+- Problem chunte hi chat me bhejta hai: `User ID: 1D54TD` + `Problem: Deposit problem`,
+  phir support ka welcome aata hai — *"Welcome to Parimatch Help Center / How can I help you today?"*
+- **Step 2 — popup:** language chuno (English 🇬🇧 / हिन्दी 🇮🇳) → wo bhi message ban kar jati hai
+- Uske baad support ka dusra message: *"Thanks for choosing your preferred language…"*
+- UID + language `localStorage` me rehti hain, isliye reload par popup dobara nahi aate
+- Chat: reply, apni message edit/delete, copy, image + PDF/file, lightbox, ticks
+- Info sheet me: **Start a new chat** (nayi UID + naya chat)
+
+**chat-manage-pannel (admin)**
+- Home: **saare users ki list** — naam, last message, time, unread badge, search
+- **Tap → us user ke saath chat** khul jati hai
+- Reply, apni message edit/delete, image/PDF bhejna, user ki details copy
+- Chat kholte hi unread clear + user ke messages read (✓✓)
+- **Block / Unblock user** — inbox row ke ⊘ button se ya chat ke info sheet se.
+  Blocked user ka message server par ruk jata hai (403) aur user app me
+  *"Your account has been blocked"* banner dikhta hai
+- **Delete user** — inbox row ke 🗑 button se ya chat ke info sheet se.
+  User + saari messages hamesha ke liye delete (confirm dialog ke saath)
 
 ---
 
-## 🚫 Version 1 mein ye nahi hai (future mein aa sakta hai)
+## Commands
 
-Login/signup · Driver profiles · Payment history · Monthly reports ·
-PDF export · Multiple user roles · Advanced accounting
+Root me:
 
-> Ye sab future versions mein add ho sakte hain — database structure
-> badalne ki zaroorat nahi padegi. 🎉
+```bash
+npm run setup       # dono apps ki dependencies
+npm run dev         # backend + user app + admin app
+npm run dev -- --force   # purane process band karke fresh start
+npm run env         # Firebase config check (kaunsi key missing hai)
+npm run env:create  # dono apps ki .env khud bana do (values auto)
+npm run build       # dono apps ka production build
+npm run lint
+npm run reset       # sirf local demo data
+```
 
----
+Har app ke andar:
 
-<p align="center">
-
-**Banaya gaya pyaar ke saath, ek family business ke liye** ❤️🚗
-
-</p>
+```bash
+npm run dev      # dev server
+npm run build    # production build (dist/)
+npm run preview  # build preview
+npm run lint     # oxlint
+```
